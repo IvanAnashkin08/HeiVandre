@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Корзина | HeiVandre</title>
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/layout.css">
+</head>
+<body>
+
+  <nav class="nav">
+    <h1><a href="index.html">HeiVandre</a></h1>
+    <button><a href="cart.html"><img src="../assets/img/icons/free-icon-basket-7087821.png"></a></button>
+    <button id="openRegister"><a href="register.html">Регистрация</a></button>
+    <button id="openLogin"><a href="login.html">Вход</a></button>
+  </nav>
+
+  <main class="page-container">
+    <h1>Корзина</h1>
+
+    <div class="two-col-layout">
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Товар</th>
+              <th>Цена</th>
+              <th>Количество</th>
+              <th>Стоимость</th>
+              <th>Удалить</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Название товара</td>
+              <td>0 ₽</td>
+              <td>
+                <div class="qty-controls">
+                  <button class="btn-secondary" type="button">-</button>
+                  <span>1</span>
+                  <button class="btn-secondary" type="button">+</button>
+                </div>
+              </td>
+              <td>0 ₽</td>
+              <td><button class="btn-secondary" type="button">✕</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <aside class="card-box">
+        <h3>Итого</h3>
+        <p>Позиций: 0</p>
+        <div class="price-tag">0 ₽</div>
+        <a href="checkout.html"><button class="btn-primary" id="openCheckout">Перейти к оформлению</button></a>
+      </aside>
+    </div>
+  </main>
+
+  <<footer class = "footer">
+
+  <div class="content">
+    <h3>Контент</h3>
+    <button id="openCatalog"><a href="catalog.html">Каталог</a></button> <button id="openCart"><a href="cart.html">Корзина</a></button>
+    <button id="openAccount"><a href="account.html">Личный кабинет</a></button>
+  </div>
+  <div class="reference">
+    <h3>Справка</h3>
+    <button id="openPaymentConditions"><a href="paymentConditions.html">Условия оплаты</a></button> <button id="openPolicy"><a href="policy.html">Политика конфидециальности</a></button>
+    
+  </div>
+
+  <div class="company">
+  <h3>Компания</h3>
+    <button id="openAbout"><a href="about.html">О нас</a></button> <button id="openContacts"><a href="contacts.html">Контакт</a></button>
+    </div>
+</footer>
+
+</body>
+</html>

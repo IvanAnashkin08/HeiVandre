@@ -4,6 +4,7 @@ body{
     background-color : #FFEFDF;
 }
 
+
 *, *::before, *::after {
   box-sizing: border-box;
 }
@@ -21,14 +22,19 @@ body {
 
 .nav {
   background-color: #8C583A;
+  color:white;
 }
 
-.nav h1 {
+.nav h1 a{
   font-size: 32px; 
   font-family: 'Segoe UI', sans-serif;
   font-style: normal;
   color: white;
   margin: 0;
+  text-decoration: none;
+}
+.nav a:hover{
+  color: black;
 }
 
 .nav button {
@@ -41,14 +47,25 @@ body {
   white-space: nowrap;
   cursor: pointer;
 }
+.nav button a{
+  color: white;
+  text-decoration: none;
+}
 
-.nav button:hover {
+.nav button a:hover {
   color: black;
 }
 
 .footer{
     background-color:#8C583A;
     
+}
+
+.footer h3{
+    font-family: 'Segoe UI', sans-serif;
+    font-size: 18px;
+    white-space: nowrap;
+    align-self: center;
 }
 
 .footer button{border: none;
@@ -59,10 +76,19 @@ body {
   font-family: 'Segoe UI', sans-serif;
   white-space: nowrap;
   cursor: pointer;
+  align-self: center;
 }
 
 .footer  button:hover{
     color: black;
+}
+
+.footer a{
+  color: white;
+  text-decoration: none;
+}
+.footer button a:hover{
+  color:black;
 }
 
 dialog {
@@ -77,6 +103,29 @@ dialog {
 dialog::backdrop {
   background: rgba(0, 0, 0, 0.15);
 }
+
+
+/* index.html */
+
+.featured{
+  width: 100%;
+  align-items: center;
+  justify-content: space-around;
+}
+
+.featured h3 a{
+  color:black;
+  text-decoration: none;
+  font-family: 'Segoe UI', sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+  justify-self: flex-end;
+  align-self: flex-end;
+  
+}
+
+
+
 
 /* register.html & login.html */
 
@@ -120,22 +169,25 @@ dialog::backdrop {
     
 }
 
-.register_text h1{
-    font-size: 50;
-    font-family: 'Segoe UI';
-    font-style: normal;
+.register_text h1 {
+  font-size: 28px;
+  font-family: 'Segoe UI', sans-serif;
+  font-style: normal;
+  text-align: center;
+  margin: 0;
 }
 
 
 
-/* about.html */
+
+/* about.html & contacts.html */
 
 .about{width: calc(100% - 32px); 
   max-width: 540px;         
   padding: 0;               
   border: none;
   border-radius: 12px;
-  background-color: #ffffff;
+  background-color: #FFEFDF;
   color: black;           
   
 }
@@ -153,4 +205,123 @@ dialog::backdrop {
 }
 .about::backdrop{
     box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+}
+
+/* Shared Store Components (Catalog, Product, Cart, Confirm, Account, Admin) */
+
+body, h1, h2, h3, p, label, th, td, select, textarea {
+  font-family: 'Segoe UI', sans-serif;
+}
+
+.btn-primary {
+  padding: 12px 20px;
+  border: none;
+  border-radius: 0;
+  background-color: #8C583A;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+  text-align: center;
+}
+.btn-primary a{
+  color:white;
+  text-decoration: none;;
+}
+.btn-primary {
+  color:white;
+  text-decoration: none;;
+}
+
+.btn-primary:hover {
+  background-color: white;
+  color: black;
+}
+
+.btn-secondary {
+  padding: 10px 16px;
+  border: 2px solid #8C583A;
+  border-radius: 0;
+  background-color: transparent;
+  color: black;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.btn-secondary:hover {
+  background-color: #8C583A;
+  color: white;
+}
+
+.input-field,
+.select-field {
+  border: none;
+  border-bottom: 2px solid #8C583A;
+  border-radius: 0;
+  background: transparent;
+  color: black;
+  font-size: 16px;
+  padding: 8px 4px;
+  outline: none;
+}
+
+.card-box {
+  background-color: white;
+  border: 1px solid #8C583A;
+  padding: 20px;
+}
+
+.card-img-placeholder {
+  width: 100%;
+  height: 180px;
+  background-color: #E8D5C4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #8C583A;
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+
+.price-tag {
+  font-size: 20px;
+  font-weight: 700;
+  color: #8C583A;
+  margin: 8px 0;
+}
+
+.stock-badge {
+  font-size: 14px;
+  color: #2E5A36;
+  margin-bottom: 12px;
+}
+
+/* Tables (Cart, Account, Admin) */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: white;
+}
+
+.data-table th {
+  background-color: #8C583A;
+  color: white;
+  text-align: left;
+  padding: 12px;
+  font-weight: 600;
+}
+
+.data-table td {
+  padding: 12px;
+  border-bottom: 1px solid #E8D5C4;
+}
+
+/* Radio & Checkbox rows */
+.option-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+  cursor: pointer;
 }

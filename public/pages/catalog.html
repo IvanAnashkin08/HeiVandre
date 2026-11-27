@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Каталог | HeiVandre</title>
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/layout.css">
+</head>
+<body>
+
+  <nav class="nav">
+    <h1><a href="index.html">HeiVandre</a></h1>
+    <button><a href="cart.html"><img src="../assets/img/icons/free-icon-basket-7087821.png"></a></button>
+    <button id="openRegister"><a href="register.html">Регистрация</a></button>
+    <button id="openLogin"><a href="login.html">Вход</a></button>
+  </nav>
+
+  <!--dialogs-->
+
+
+  <dialog id="register">
+    <button id ="closeRegister">Назад</button>
+
+  </dialog>
+
+  <dialog id="login">
+    <button id ="closeLogin">Назад</button>
+
+  </dialog>
+
+  <dialog id="about">
+    <button id ="closeAbout">Назад</button>
+
+  </dialog>
+
+  <dialog id="contacts">
+    <button id ="closeContacts">Назад</button>
+
+  </dialog>
+
+  <dialog id="details">
+    <button id ="closeDetails">Назад</button>
+
+  </dialog>
+
+  <dialog id="payment-conditions">
+    <button id ="closePayment_conditions">Назад</button>
+
+  </dialog>
+
+  <dialog id="policy">
+    <button id ="closePolicy">Назад</button>
+
+  </dialog>
+
+
+  <main class="page-container">
+    <h1>Каталог</h1>
+
+    <div class="category-bar">
+      <button class="btn-primary">Все категории</button>
+    </div>
+
+    <form class="toolbar" action="" method="GET">
+      <input class="input-field" type="text" name="search" placeholder="Поиск...">
+
+      <select class="select-field" name="filter">
+        <option value="">Фильтр</option>
+        <option value="in_stock">В наличии</option>
+      </select>
+
+      <select class="select-field" name="sort">
+        <option value="">Сортировка</option>
+        <option value="price_asc">По возрастанию цены</option>
+        <option value="price_desc">По убыванию цены</option>
+      </select>
+
+      <button class="btn-primary" type="submit">Применить</button>
+    </form>
+
+    <section class="products-grid">
+      <article class="card-box">
+        <div class="card-img-placeholder">Фото</div>
+        <h3>Название товара</h3>
+        <p>Краткое описание</p>
+        <div class="price-tag">0 ₽</div>
+        <div class="stock-badge">Наличие</div>
+        <div class="toolbar">
+          <a href="product.html"><button class="btn-secondary">Подробнее</button></a>
+          <a href="cart.html"><button class="btn-primary">В корзину</button></a>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class = "footer">
+
+  <div class="content">
+    <h3>Контент</h3>
+    <button id="openCatalog"><a href="catalog.html">Каталог</a></button> <button id="openCart"><a href="cart.html">Корзина</a></button>
+    <button id="openAccount"><a href="account.html">Личный кабинет</a></button>
+  </div>
+  <div class="reference">
+    <h3>Справка</h3>
+    <button id="openPaymentConditions"><a href="paymentConditions.html">Условия оплаты</a></button> <button id="openPolicy"><a href="policy.html">Политика конфидециальности</a></button>
+    
+  </div>
+
+  <div class="company">
+  <h3>Компания</h3>
+    <button id="openAbout"><a href="about.html">О нас</a></button> <button id="openContacts"><a href="contacts.html">Контакт</a></button>
+    </div>
+</footer>
+
+</body>
+</html>
