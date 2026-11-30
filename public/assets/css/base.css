@@ -47,8 +47,15 @@ body {
   white-space: nowrap;
   cursor: pointer;
 }
-.nav button a{
+.nav a{
+  border: none;
+  border-radius: 0;
+  background-color: #8C583A;
   color: white;
+  font-size: 18px;
+  font-family: 'Segoe UI', sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
   text-decoration: none;
 }
 
@@ -68,7 +75,7 @@ body {
     align-self: center;
 }
 
-.footer button{border: none;
+.footer a{border: none;
   border-radius: 0;
   background-color: #8C583A;
   color: white;
@@ -77,18 +84,13 @@ body {
   white-space: nowrap;
   cursor: pointer;
   align-self: center;
-}
-
-.footer  button:hover{
-    color: black;
-}
-
-.footer a{
-  color: white;
   text-decoration: none;
 }
-.footer button a:hover{
-  color:black;
+
+
+
+.footer  a:hover{
+    color: black;
 }
 
 dialog {
@@ -236,6 +238,7 @@ body, h1, h2, h3, p, label, th, td, select, textarea {
 
 .btn-primary:hover {
   background-color: white;
+  border-color: 2px solid #8C583A;
   color: black;
 }
 
@@ -247,6 +250,7 @@ body, h1, h2, h3, p, label, th, td, select, textarea {
   color: black;
   font-size: 16px;
   cursor: pointer;
+  text-decoration: none;
 }
 
 .btn-secondary:hover {

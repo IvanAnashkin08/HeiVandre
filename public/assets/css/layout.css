@@ -30,6 +30,8 @@ body {
 }
 
 
+
+
 /* register.html & login.html */
 .register_form,
 .register_text {
@@ -260,5 +262,196 @@ footer,
   .product-detail,
   .two-col-layout {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+
+  .nav {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+  
+  .nav h1 a {
+    font-size: 20px; 
+  }
+
+  .nav-links {
+    gap: 10px; 
+  }
+
+  .nav-links a {
+    font-size: 13px;
+  }
+
+  .nav-links img {
+    width: 22px; 
+  }
+
+
+  .featured {
+    padding: 16px 12px; 
+  }
+
+  .featured-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .featured-header h3 {
+    font-size: 20px;
+  }
+
+  .featured-header a {
+    font-size: 14px;
+  }
+
+  .products-grid {
+    gap: 16px; 
+  }
+
+  .card-box {
+    padding: 16px; 
+  }
+
+  .card-img-placeholder {
+    height: 140px; 
+  }
+
+
+  footer, .footer {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    overflow-x: hidden; 
+    padding: 24px 16px;
+    gap: 24px;
+  }
+
+  .footer .company,
+  .footer .content,
+  .footer .reference {
+    align-items: center;
+    max-width: 100%;
+    gap: 8px;
+  }
+
+  .footer h3 {
+    font-size: 16px;
+    margin-bottom: 4px;
+  }
+
+  .footer a {
+    font-size: 14px;
+  }
+}
+
+/* account.html & admin.html */
+
+@media (max-width: 480px) {
+  
+  .account-page .page-container,
+  .admin-page .page-container {
+    width: 100%;
+    max-width: 100vw; 
+    padding: 12px;    
+    box-sizing: border-box;
+    overflow-x: hidden; 
+  }
+
+
+  .account-page .card-box,
+  .admin-page .card-box {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0; 
+    box-sizing: border-box;
+    overflow: hidden; 
+    padding: 16px; 
+  }
+
+
+  .account-page .table-wrapper,
+  .admin-page .table-wrapper {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: auto; 
+    -webkit-overflow-scrolling: touch;
+  }
+
+
+  .account-page .data-table,
+  .admin-page .data-table {
+    min-width: 500px; 
+    margin: 0;
+  }
+
+
+  .account-page form,
+  .account-page .register_form {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .account-page input,
+  .account-page .input-field {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+
+  .admin-page .nav {
+    flex-wrap: wrap;
+    padding: 12px;
+    gap: 8px;
+  }
+  .admin-page .nav h1 {
+    width: 100%;
+    font-size: 16px;
+    white-space: normal;
+    word-break: break-word;
+  }
+}
+
+@media (max-width: 768px) {
+  
+  .account-page .two-col-layout > section,
+  .account-page .two-col-layout > aside {
+    min-width: 0; 
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .account-page .table-wrapper {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto; 
+    -webkit-overflow-scrolling: touch;
+    display: block;
+  }
+
+  .account-page .data-table {
+    min-width: 500px;
+    width: 100%;
+  }
+
+  .account-page .card-box form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px; 
+  }
+
+  .account-page .card-box .input-field {
+    width: 100%;
+    box-sizing: border-box; 
+  }
+  
+  .account-page .card-box .btn-primary {
+    width: 100%;
   }
 }
