@@ -4,16 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Корзина | HeiVandre</title>
-  <link rel="stylesheet" href="../assets/css/base.css">
-  <link rel="stylesheet" href="../assets/css/layout.css">
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/layout.css">
 </head>
 <body>
 
  <nav class="nav">
-    <h1><a href="index.html">HeiVandre</a></h1>
-    <a href="cart.html"><img src="../assets/img/icons/free-icon-basket-7087821.png"></a>
-    <a href="register.html">&nbsp;&nbsp;Регистрация&nbsp;&nbsp;</a>
-    <a href="login.html">Вход</a>
+    <h1><a href="index.php">HeiVandre</a></h1>
+    <a href="cart.php"><img src="/assets/img/icons/free-icon-basket-7087821.png"></a>
+    <a href="register.php">&nbsp;&nbsp;Регистрация&nbsp;&nbsp;</a>
+    <a href="login.php">Вход</a>
   </nav>
 
 
@@ -54,7 +54,7 @@
         <h3>Итого</h3>
         <p>Позиций: 0</p>
         <div class="price-tag">0 ₽</div>
-        <a href="checkout.html" class="btn-primary">Перейти к оформлению</a>
+        <a href="checkout.php" class="btn-primary">Перейти к оформлению</a>
       </aside>
     </div>
   </main>
@@ -63,18 +63,18 @@
 
   <div class="content">
     <h3>Контент</h3>
-    <a href="catalog.html">Каталог</a> <a href="cart.html">Корзина</a>
-    <a href="account.html">Личный кабинет</a>
+    <a href="catalog.php">Каталог</a> <a href="cart.php">Корзина</a>
+    <a href="account.php">Личный кабинет</a>
   </div>
   <div class="reference">
     <h3>Справка</h3>
-    <a href="paymentConditions.html">Условия оплаты</a> <a href="policy.html">Политика конфидециальности</a>
+    <a href="paymentConditions.php">Условия оплаты</a> <a href="policy.php">Политика конфидециальности</a>
     
   </div>
 
   <div class="company">
   <h3>Компания</h3>
-    <a href="about.html" >О нас</a> <a href="contacts.html">Контакт</a>
+    <a href="about.php" >О нас</a> <a href="contacts.php">Контакт</a>
     </div>
 
 </body>

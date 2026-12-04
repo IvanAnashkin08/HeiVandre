@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta charset="UTF-8">
 <title>HeiVandre | Вход</title>
-<link href="../assets/css/base.css" rel="stylesheet">
-<link href="../assets/css/layout.css" rel="stylesheet">
+<link href="/assets/css/base.css" rel="stylesheet">
+<link href="/assets/css/layout.css" rel="stylesheet">
 </head>
 
 <body>
@@ -26,7 +26,7 @@
 
 
 </form>
-<a class="btn-secondary" href="index.html">назад на сайт</a>
+<a class="btn-secondary" href="index.php">назад на сайт</a>
 </div>
 
 

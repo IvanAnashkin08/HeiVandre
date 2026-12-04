@@ -1,0 +1,14 @@
+{
+    "require": {
+        "vlucas/phpdotenv": "^5.8"
+    },
+    "autoload": {
+        "psr-4": {
+            "Controllers\\": "src/controllers/",
+            "Helpers\\": "src/helpers/",
+            "Models\\": "src/models/",
+            "Services\\": "src/services/",
+            "Middleware\\": "src/middleware/"
+        }
+    }
+}

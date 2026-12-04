@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Товар | HeiVandre</title>
-  <link rel="stylesheet" href="../assets/css/base.css">
-  <link rel="stylesheet" href="../assets/css/layout.css">
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/layout.css">
 </head>
 <body>
 
@@ -32,8 +32,8 @@
 
         <br>
         <form action="" method="POST">
-        <a href="cart.html" class="btn-secondary">В корзину</a>
-         
+        <a href="cart.php" class="btn-primary">В корзину</a>
+        <a href="index.php" class="btn-primary">На сайт</a>
         </form>
       </div>
     </div>

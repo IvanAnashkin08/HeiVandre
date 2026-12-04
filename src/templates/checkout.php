@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Оформление заказа | HeiVandre</title>
-  <link rel="stylesheet" href="../assets/css/base.css">
-  <link rel="stylesheet" href="../assets/css/layout.css">
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/layout.css">
 </head>
 <body>
 
@@ -38,11 +38,11 @@
 
       <label class="option-row">
         <input type="checkbox" name="policy" required>
-        <span>Согласен с <a href="policy.html">Политикой конфиденциальности</a> и <a href="paymentConditions.html">Условиями оплаты</a>.</span>
+        <span>Согласен с <a href="policy.php">Политикой конфиденциальности</a> и <a href="paymentConditions.php">Условиями оплаты</a>.</span>
       </label><br>
 
-      <a href="confirm.html" class="btn-primary">Подтвердить заказ</a> 
-      <a class="btn-secondary" href="index.html">назад на сайт</a> <!-- Replace with <button>-->
+      <a href="confirm.php" class="btn-primary">Подтвердить заказ</a> 
+      <a class="btn-secondary" href="index.php">назад на сайт</a> <!-- Replace with <button>-->
 
     </form>
   </div>

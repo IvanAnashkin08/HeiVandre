@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Политика конфиденциальности | HeiVandre</title>
-  <link href="../assets/css/base.css" rel="stylesheet">
-  <link href="../assets/css/layout.css" rel="stylesheet">
+  <link href="/assets/css/base.css" rel="stylesheet">
+  <link href="/assets/css/layout.css" rel="stylesheet">
 </head>
 <body>
   
@@ -28,7 +28,7 @@
 
     <h3>5. Контактная информация</h3>
     <p>По вопросам, связанным с конфиденциальностью и удалением учетной записи, вы можете связаться с нами по адресу: <strong>HeiVandre@outlook.com</strong>.</p>
-    <a class="btn-secondary" href="index.html">назад на сайт</a>
+    <a class="btn-secondary" href="index.php">назад на сайт</a>
   </div>
 
 </body>

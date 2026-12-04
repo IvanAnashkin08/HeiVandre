@@ -1,0 +1,16 @@
+
+/vendor/
+
+
+.env
+
+# Логи
+*.log
+
+.DS_Store
+Thumbs.db
+desktop.ini
+
+
+.idea/
+.vscode/
