@@ -20,9 +20,15 @@ function getPDO(): PDO
         PDO::ATTR_EMULATE_PREPARES   => false,
     ];
 
-    try {
+        try {
         return new PDO($dsn, $user, $pass, $options);
     } catch (PDOException $e) {
-        throw new RuntimeException('Ошибка подключения к БД: ' . $e->getMessage());
+        header('Content-Type: application/json; charset=utf-8');
+        http_response_code(500);
+        echo json_encode([
+            'status' => 'error',
+            'message' => 'Ошибка подключения к базе данных'
+        ]);
+        exit;
     }
 }

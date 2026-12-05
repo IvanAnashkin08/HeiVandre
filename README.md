@@ -32,12 +32,14 @@
  Проверка осуществлялась с помощью POSTMAN. Скриншоты результатов некоторых из них можно найти по пути: `docs/screenshots/status_codes/`.
  Отчет по запросам можно найти по пути:`docs/testing_results.md`.
  Запуск:
-1. Импортируйте `database/001_schema.sql` и `database/002_seed.sql` в MariaDB.
-2. Скопируйте `.env.example` в `.env` и укажите данные от БД.
-3. Запустите сервер: `php -S localhost:3000 -t public`
-4. API доступно по адресу `http://localhost:3000/api/`
+1. Импорт `database/001_schema.sql` и `database/002_seed.sql` в MariaDB.
+2. Установка зависимостей через Composer:```composer install```
+3. Скопировать `.env.example` в `.env` и укажите данные от БД.
+4. Запуск сервера: `php -S localhost:3000 -t public public/router.php`
+5. API доступен по адресу `http://localhost:3000/api/`
 
-Данные аккаунта администратора: Почта: `admin@heivandre.ru` / пароль: `password`.
+**Данные аккаунта администратора:**
+Почта: `admin@heivandre.ru` / пароль: `password`.
 
 
  

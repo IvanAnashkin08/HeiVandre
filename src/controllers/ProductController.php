@@ -114,4 +114,32 @@ class ProductController
 
         Response::success($product, 'Информация о товаре получена');
     }
+     public function store(array $data): void
+    {
+        (new \Middleware\AuthMiddleware())->authenticate(true);
+        $catId = (int)($data['category_id'] ?? 0);
+        $title = trim($data['title'] ?? '');
+        
+        if ($catId <= 0 || empty($title)) Response::error('Нужны category_id и title', 422);
+
+        $stmt = $this->pdo->prepare("INSERT INTO products (category_id, title, description) VALUES (?, ?, ?)");
+        $stmt->execute([$catId, $title, $data['description'] ?? null]);
+        Response::success(['id' => $this->pdo->lastInsertId()], 'Товар создан', 201);
+    }
+
+    public function updateStock(array $data): void
+    {
+        (new \Middleware\AuthMiddleware())->authenticate(true);
+        $variantId = (int)($data['variant_id'] ?? 0);
+        $newQuantity = $data['quantity'] ?? null;
+
+       
+        if ($variantId <= 0 || !filter_var($newQuantity, FILTER_VALIDATE_INT) || $newQuantity < 0) {
+            Response::error('Некорректный variant_id или quantity (должно быть целым числом >= 0)', 422);
+        }
+
+        $stmt = $this->pdo->prepare("UPDATE stocks SET quantity = ? WHERE variant_id = ?");
+        $stmt->execute([$newQuantity, $variantId]);
+        Response::success([], 'Остаток обновлен');
+    }
 }

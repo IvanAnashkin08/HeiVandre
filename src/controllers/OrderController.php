@@ -18,16 +18,23 @@ class OrderController
 
     public function create(array $data): void
     {
-      
         $customerName = trim($data['customer_name'] ?? '');
         $customerPhone = trim($data['customer_phone'] ?? '');
-        $deliveryMethod = $data['delivery_method'] ?? ''; 
+        $customerEmail = filter_var($data['customer_email'] ?? '', FILTER_VALIDATE_EMAIL);
+        $deliveryMethod = $data['delivery_method'] ?? '';
         $deliveryAddress = trim($data['delivery_address'] ?? '');
-        $items = $data['items'] ?? []; 
+        $items = $data['items'] ?? [];
 
         $errors = [];
         if (empty($customerName)) $errors['customer_name'] = 'Имя обязательно';
-        if (empty($customerPhone)) $errors['customer_phone'] = 'Телефон обязателен';
+        
+       
+        if (empty($customerPhone) || !preg_match('/^[0-9\+\-\s\(\)]{10,20}$/', $customerPhone)) {
+            $errors['customer_phone'] = 'Некорректный телефон';
+        }
+        if (!$customerEmail) {
+            $errors['customer_email'] = 'Некорректный email';
+        }
         if (!in_array($deliveryMethod, ['pickup', 'delivery'])) {
             $errors['delivery_method'] = 'Способ получения должен быть pickup или delivery';
         }
@@ -38,10 +45,7 @@ class OrderController
             $errors['items'] = 'Корзина пуста';
         }
 
-        if ($errors) {
-            Response::error('Ошибка валидации', 422, $errors);
-        }
-
+        if ($errors) Response::error('Ошибка валидации', 422, $errors);
      
         $this->pdo->beginTransaction();
 
@@ -51,7 +55,11 @@ class OrderController
 
             foreach ($items as $item) {
                 $variantId = (int)($item['variant_id'] ?? 0);
-                $quantity = (int)($item['quantity'] ?? 0);
+                if (!filter_var($item['quantity'] ?? null, FILTER_VALIDATE_INT) || $item['quantity'] <= 0) {
+                    throw new Exception("Количество должно быть целым положительным числом");
+                }
+                $quantity = (int)$item['quantity'];
+                
 
                 if ($variantId <= 0 || $quantity <= 0) {
                     throw new Exception("Некорректный товар или количество в корзине");
@@ -99,8 +107,8 @@ class OrderController
             $userId = $this->getUserIdFromToken();
 
             $stmtOrder = $this->pdo->prepare("
-                INSERT INTO orders (user_id, status, delivery_method, delivery_address, customer_name, customer_phone, total_amount)
-                VALUES (?, 'new', ?, ?, ?, ?, ?)
+                INSERT INTO orders (user_id, status, delivery_method, delivery_address, customer_name, customer_phone,customer_email, total_amount)
+                VALUES (?, 'new', ?, ?, ?, ?, ?,?)
             ");
             $stmtOrder->execute([
                 $userId, 
@@ -108,6 +116,7 @@ class OrderController
                 $deliveryAddress ?: null, 
                 $customerName, 
                 $customerPhone, 
+                $customerEmail,
                 $totalAmount
             ]);
             $orderId = $this->pdo->lastInsertId();
@@ -159,26 +168,32 @@ class OrderController
         }
         return null; 
     }
+     private function returnStockToWarehouse(int $orderId): void
+    {
+        $stmt = $this->pdo->prepare("SELECT variant_id, quantity FROM order_items WHERE order_id = ?");
+        $stmt->execute([$orderId]);
+        $items = $stmt->fetchAll();
+
+        $stmtUpdate = $this->pdo->prepare("UPDATE stocks SET reserved = reserved - ? WHERE variant_id = ?");
+        foreach ($items as $item) {
+            $stmtUpdate->execute([$item['quantity'], $item['variant_id']]);
+        }
+    }
          public function cancel(int $orderId): void
     {
-        
         $middleware = new \Middleware\AuthMiddleware();
-        $currentUser = $middleware->authenticate(false); 
-        $this->pdo->beginTransaction();
+        $currentUser = $middleware->authenticate(false);
 
+        $this->pdo->beginTransaction();
         try {
-            
             $stmt = $this->pdo->prepare("SELECT user_id, status FROM orders WHERE id = ? FOR UPDATE");
             $stmt->execute([$orderId]);
             $order = $stmt->fetch();
 
-            if (!$order) {
-                throw new Exception("Заказ с ID {$orderId} не найден");
-            }
+            if (!$order) throw new Exception("Заказ не найден");
+            if ($order['status'] === 'cancelled') throw new Exception("Заказ уже отменен");
 
-           
             $isAdmin = (int)$currentUser['role_id'] === 1;
-           
             $isOwner = $order['user_id'] !== null && (int)$order['user_id'] === (int)$currentUser['id'];
 
             if (!$isAdmin && !$isOwner) {
@@ -186,37 +201,19 @@ class OrderController
             }
 
            
-            if ($order['status'] === 'cancelled') {
-                throw new Exception("Этот заказ уже отменен");
-            }
-            $stmt = $this->pdo->prepare("SELECT variant_id, quantity FROM order_items WHERE order_id = ?");
-            $stmt->execute([$orderId]);
-            $items = $stmt->fetchAll();
+            $this->returnStockToWarehouse($orderId);
 
-      
-            $stmtUpdate = $this->pdo->prepare("UPDATE stocks SET reserved = reserved - ? WHERE variant_id = ?");
-            foreach ($items as $item) {
-                $stmtUpdate->execute([$item['quantity'], $item['variant_id']]);
-            }
-
-          
             $stmtOrder = $this->pdo->prepare("UPDATE orders SET status = 'cancelled' WHERE id = ?");
             $stmtOrder->execute([$orderId]);
 
-            $stmtHistory = $this->pdo->prepare("
-                INSERT INTO order_status_history (order_id, status, comment) 
-                VALUES (?, 'cancelled', 'Заказ отменен')
-            ");
-            $stmtHistory->execute([$orderId]);
+            $stmtHistory = $this->pdo->prepare("INSERT INTO order_status_history (order_id, status, changed_by, comment) VALUES (?, 'cancelled', ?, 'Отмена заказа')");
+            $stmtHistory->execute([$orderId, $currentUser['id']]);
 
-          
             $this->pdo->commit();
-
             Response::success([], 'Заказ успешно отменен, товары возвращены на склад');
 
         } catch (Exception $e) {
             $this->pdo->rollBack();
-           
             $status = strpos($e->getMessage(), 'Доступ запрещен') !== false ? 403 : 400;
             Response::error($e->getMessage(), $status);
         }
@@ -244,31 +241,44 @@ class OrderController
     
     public function updateStatus(int $orderId, array $data): void
     {
-        
         $middleware = new \Middleware\AuthMiddleware();
-        $admin = $middleware->authenticate(true);
+        $admin = $middleware->authenticate(true); // Только админ
 
         $newStatus = $data['status'] ?? '';
-        if (empty($newStatus)) {
-            Response::error('Не указан новый статус', 400);
+        
+        $allowedStatuses = ['new', 'processing', 'shipped', 'completed', 'cancelled'];
+        if (!in_array($newStatus, $allowedStatuses, true)) {
+            Response::error('Недопустимый статус. Разрешены: new, processing, shipped, completed, cancelled', 400);
         }
 
         $this->pdo->beginTransaction();
         try {
-           
+            $stmt = $this->pdo->prepare("SELECT status FROM orders WHERE id = ? FOR UPDATE");
+            $stmt->execute([$orderId]);
+            $order = $stmt->fetch();
+
+            if (!$order) throw new Exception("Заказ не найден");
+            if ($order['status'] === 'cancelled') {
+                throw new Exception("Нельзя изменить статус отмененного заказа");
+            }
+
+            if ($newStatus === 'cancelled') {
+                $this->returnStockToWarehouse($orderId);
+            }
+
             $stmt = $this->pdo->prepare("UPDATE orders SET status = ? WHERE id = ?");
             $stmt->execute([$newStatus, $orderId]);
 
-           
-            $stmtHistory = $this->pdo->prepare("INSERT INTO order_status_history (order_id, status, changed_by, comment) VALUES (?, ?, ?, 'Статус изменен админом')");
+            $stmtHistory = $this->pdo->prepare("INSERT INTO order_status_history (order_id, status, changed_by, comment) VALUES (?, ?, ?, 'Смена статуса админом')");
             $stmtHistory->execute([$orderId, $newStatus, $admin['id']]);
 
             $this->pdo->commit();
-            Response::success([], 'Статус заказа обновлен');
+            Response::success([], 'Статус обновлен');
         } catch (Exception $e) {
             $this->pdo->rollBack();
-            Response::error('Ошибка при обновлении статуса: ' . $e->getMessage(), 500);
+            Response::error($e->getMessage(), 400);
         }
     }
+    
     
 }

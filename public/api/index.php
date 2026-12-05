@@ -89,4 +89,19 @@ if (preg_match('/^\/orders\/(\d+)\/status$/', $route, $matches) && $method === '
     $controller->updateStatus((int)$matches[1], $data);
     exit;
 }
+
+if ($route === '/categories' && $method === 'POST') {
+    (new Controllers\CategoryController())->store($data); exit;
+}
+if (preg_match('/^\/categories\/(\d+)$/', $route, $matches) && $method === 'DELETE') {
+    (new Controllers\CategoryController())->destroy((int)$matches[1]); exit;
+}
+
+
+if ($route === '/products' && $method === 'POST') {
+    (new Controllers\ProductController())->store($data); exit;
+}
+if ($route === '/stocks' && $method === 'PATCH') {
+    (new Controllers\ProductController())->updateStock($data); exit;
+}
 Helpers\Response::error('Такого API метода не существует', 404);
