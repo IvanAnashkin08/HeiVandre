@@ -1,0 +1,63 @@
+[
+  {
+    "id": 1,
+    "title": "Рюкзак HeiVandre Nomad",
+    "description": "Водоотталкивающий рюкзак с анатомической спинкой.",
+    "category_name": "Рюкзаки и сумки",
+    "min_price": 7900.00,
+    "available_stock": 14,
+    "image": "https://via.placeholder.com/300x200?text=Nomad+Backpack",
+    "variants": [
+      {
+        "variant_id": 1,
+        "sku": "HV-BP-45L-GRN",
+        "title": "45 литров / Хаки",
+        "price": 7900.00,
+        "available": 10
+      },
+      {
+        "variant_id": 2,
+        "sku": "HV-BP-65L-BLK",
+        "title": "65 литров / Черный",
+        "price": 9500.00,
+        "available": 4
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "title": "Термос HeiVandre Arctic 1L",
+    "description": "Держит тепло до 24 часов.",
+    "category_name": "Бивак и кемпинг",
+    "min_price": 2400.00,
+    "available_stock": 1,
+    "image": "https://via.placeholder.com/300x200?text=Arctic+Thermos",
+    "variants": [
+      {
+        "variant_id": 3,
+        "sku": "HV-TM-1L-STL",
+        "title": "1 литр / Стальной",
+        "price": 2400.00,
+        "available": 1
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "title": "Палатка Fjäll",
+    "description": "Легкая двухместная палатка.",
+    "category_name": "Бивак и кемпинг",
+    "min_price": 15000.00,
+    "available_stock": 0,
+    "image": "https://via.placeholder.com/300x200?text=Fjall+Tent",
+    "variants": [
+      {
+        "variant_id": 4,
+        "sku": "HV-TN-2P-GRY",
+        "title": "Серая",
+        "price": 15000.00,
+        "available": 0
+      }
+    ]
+  }
+]

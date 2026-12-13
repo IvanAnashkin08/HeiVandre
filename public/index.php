@@ -32,10 +32,10 @@ if (!in_array($page, $routes, true)) {
 }
 
 
-if ($page === 'account' && empty($_SESSION['user'])) {
-    header('Location: /login');
-    exit;
-}
+//if ($page === 'account' && empty($_SESSION['user'])) {
+    //header('Location: /login');
+    //exit;
+//}
 
 if ($page === 'admin' && (empty($_SESSION['user']) || ($_SESSION['user']['role'] ?? '') !== 'admin')) {
     http_response_code(403);

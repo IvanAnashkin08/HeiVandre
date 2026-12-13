@@ -33,6 +33,7 @@ CREATE TABLE products (
     category_id INT NOT NULL,
     title VARCHAR(150) NOT NULL,
     description TEXT NULL,
+    is_archived TINYINT(1) NOT NULL DEFAULT 0, 
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_title (title),
     FOREIGN KEY (category_id) REFERENCES categories(id)
@@ -62,10 +63,11 @@ CREATE TABLE orders (
     id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NULL,
     status VARCHAR(30) NOT NULL DEFAULT 'new',
-    delivery_method VARCHAR(20) NOT NULL, -- 'pickup' или 'delivery'
+    delivery_method VARCHAR(20) NOT NULL,
     delivery_address TEXT NULL,
     customer_name VARCHAR(150) NOT NULL,
     customer_phone VARCHAR(30) NOT NULL,
+    customer_email VARCHAR(150) NOT NULL, 
     total_amount DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_status (status),

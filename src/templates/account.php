@@ -12,7 +12,7 @@
   <nav class="nav">
     <h1><a href="index.php">HeiVandre</a></h1>
     <a href="cart.php"><img src="/assets/img/icons/free-icon-basket-7087821.png" alt="Корзина"></a>
-    <a href="index.php">&nbsp;&nbsp;Выйти</a>
+    <a href="#" id="logout-btn" style="color: #FFC0CB;">Выйти</a>
   </nav>
 
   <main class="page-container">
@@ -30,16 +30,11 @@
                 <th>Состав</th>
                 <th>Сумма</th>
                 <th>Статус</th>
+                <th>Действия</th> 
               </tr>
             </thead>
-            <tbody>
-              <tr>
-                <td>—</td>
-                <td>—</td>
-                <td>—</td>
-                <td>0 ₽</td>
-                <td>—</td>
-              </tr>
+            <tbody id="orders-tbody">
+             
             </tbody>
           </table>
         </div>
@@ -47,77 +42,120 @@
 
       <aside class="card-box">
         <h3>Профиль</h3>
-        <form action="" method="POST">
-          <input class="input-field" type="text" name="name" placeholder="ФИО"><br><br>
-          <input class="input-field" type="tel" name="phone" placeholder="Телефон"><br><br>
-          <input class="input-field" type="email" name="email" placeholder="Email"><br><br>
-          <button class="btn-primary" type="submit">Сохранить</button>
+        <form id="profile-form">
+          <input class="input-field" type="text" name="name" id="profile-name" placeholder="ФИО"><br><br>
+          <input class="input-field" type="tel" name="phone" id="profile-phone" placeholder="Телефон"><br><br>
+          <input class="input-field" type="email" name="email" id="profile-email" placeholder="Email"><br><br>
+          <button class="btn-primary" type="submit" style="width: 100%;">Сохранить</button>
         </form>
       </aside>
     </div>
   </main>
 
-
-
-
-<!--dialogs-->
-
-
-  <dialog id="register">
-    <button id ="closeRegister">Назад</button>
-
-  </dialog>
-
-  <dialog id="login">
-    <button id ="closeLogin">Назад</button>
-
-  </dialog>
-
-  <dialog id="about">
-    <button id ="closeAbout">Назад</button>
-
-  </dialog>
-
-  <dialog id="contacts">
-    <button id ="closeContacts">Назад</button>
-
-  </dialog>
-
-  <dialog id="details">
-    <button id ="closeDetails">Назад</button>
-
-  </dialog>
-
-  <dialog id="payment-conditions">
-    <button id ="closePayment_conditions">Назад</button>
-
-  </dialog>
-
-  <dialog id="policy">
-    <button id ="closePolicy">Назад</button>
-
-  </dialog>
-
-
-  <footer class = "footer">
-
-  <div class="content">
-    <h3>Контент</h3>
-    <a href="catalog.php">Каталог</a> <a href="cart.php">Корзина</a>
-    <a href="account.php">Личный кабинет</a>
-  </div>
-  <div class="reference">
-    <h3>Справка</h3>
-    <a href="paymentConditions.php">Условия оплаты</a> <a href="policy.php">Политика конфидециальности</a>
-    
-  </div>
-
-  <div class="company">
-  <h3>Компания</h3>
-    <a href="about.php" >О нас</a> <a href="contacts.php">Контакт</a>
+  <footer class="footer">
+    <div class="content">
+      <h3>Контент</h3>
+      <a href="catalog.php">Каталог</a> <a href="cart.php">Корзина</a>
+      <a href="account.php">Личный кабинет</a>
     </div>
-</footer>
+    <div class="reference">
+      <h3>Справка</h3>
+      <a href="paymentConditions.php">Условия оплаты</a> <a href="policy.php">Политика конфидециальности</a>
+    </div>
+    <div class="company">
+      <h3>Компания</h3>
+      <a href="about.php">О нас</a> <a href="contacts.php">Контакт</a>
+    </div>
+  </footer>
 
+  <script type="module" src="/assets/js/modals.js"></script>
+  
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const userStr = localStorage.getItem('heivandre_user');
+        if (!userStr) {
+            window.location.href = 'index.php';
+            return;
+        }
+
+        const user = JSON.parse(userStr);
+
+        
+        document.getElementById('profile-name').value = user.name || '';
+        document.getElementById('profile-phone').value = user.phone || '';
+        document.getElementById('profile-email').value = user.email || '';
+
+       
+        function renderOrders() {
+            const ordersTbody = document.getElementById('orders-tbody');
+            const orders = JSON.parse(localStorage.getItem('heivandre_orders')) || [];
+
+            if (orders.length === 0) {
+                ordersTbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:gray; padding: 20px;">У вас пока нет оформленных заказов</td></tr>`;
+                return;
+            }
+
+            ordersTbody.innerHTML = '';
+            
+            [...orders].reverse().forEach(order => {
+                const tr = document.createElement('tr');
+                
+                
+                let statusColor = 'green';
+                if (order.status === 'Отменен') statusColor = 'red';
+                
+                
+                const cancelBtn = order.status === 'Новый' 
+                    ? `<button class="btn-secondary cancel-btn" data-id="${order.id}" style="padding: 4px 8px; font-size: 12px;">Отменить</button>` 
+                    : `—`;
+
+                tr.innerHTML = `
+                    <td>№${order.id}</td>
+                    <td>${order.date}</td>
+                    <td>${order.composition}</td>
+                    <td>${order.total} ₽</td>
+                    <td><span style="color: ${statusColor}; font-weight: bold;">${order.status}</span></td>
+                    <td>${cancelBtn}</td>
+                `;
+                ordersTbody.appendChild(tr);
+            });
+
+           
+            document.querySelectorAll('.cancel-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const orderId = parseInt(e.target.dataset.id);
+                    if (confirm(`Вы уверены, что хотите отменить заказ №${orderId}?`)) {
+                        let allOrders = JSON.parse(localStorage.getItem('heivandre_orders'));
+                        const orderIndex = allOrders.findIndex(o => o.id === orderId);
+                        
+                        if (orderIndex !== -1) {
+                            allOrders[orderIndex].status = 'Отменен';
+                            localStorage.setItem('heivandre_orders', JSON.stringify(allOrders));
+                            renderOrders(); 
+                        }
+                    }
+                });
+            });
+        }
+
+        renderOrders(); 
+
+
+        document.getElementById('logout-btn').addEventListener('click', (e) => {
+            e.preventDefault();
+            localStorage.removeItem('heivandre_user');
+            window.location.href = 'index.php';
+        });
+
+        document.getElementById('profile-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            user.name = document.getElementById('profile-name').value;
+            user.phone = document.getElementById('profile-phone').value;
+            user.email = document.getElementById('profile-email').value;
+            localStorage.setItem('heivandre_user', JSON.stringify(user));
+            alert('Профиль успешно обновлен!');
+        });
+    });
+  </script>
 </body>
 </html>
-

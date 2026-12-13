@@ -17,11 +17,12 @@
   </nav>
 
 
-  <main class="page-container">
+   <main class="page-container">
     <h1>Корзина</h1>
 
     <div class="two-col-layout">
-      <div class="table-wrapper">
+     
+      <div class="table-wrapper" style="max-height: 500px; overflow-y: auto;">
         <table class="data-table">
           <thead>
             <tr>
@@ -32,33 +33,20 @@
               <th>Удалить</th>
             </tr>
           </thead>
-          <tbody>
-            <tr>
-              <td>Название товара</td>
-              <td>0 ₽</td>
-              <td>
-                <div class="qty-controls">
-                  <button class="btn-secondary" type="button">-</button>
-                  <span>1</span>
-                  <button class="btn-secondary" type="button">+</button>
-                </div>
-              </td>
-              <td>0 ₽</td>
-              <td><button class="btn-secondary" type="button">✕</button></td>
-            </tr>
+          <tbody id="cart-tbody">
+            
           </tbody>
         </table>
       </div>
-
-      <aside class="card-box">
+        <aside class="card-box">
         <h3>Итого</h3>
-        <p>Позиций: 0</p>
-        <div class="price-tag">0 ₽</div>
-        <a href="checkout.php" class="btn-primary">Перейти к оформлению</a>
+        <p id="cart-count">Позиций: 0</p>
+        <div class="price-tag" id="cart-total">0 ₽</div>
+        <a href="checkout.php" class="btn-primary" id="checkout-btn">Перейти к оформлению</a>
       </aside>
+
     </div>
   </main>
-
   <footer class = "footer">
 
   <div class="content">
@@ -76,6 +64,8 @@
   <h3>Компания</h3>
     <a href="about.php" >О нас</a> <a href="contacts.php">Контакт</a>
     </div>
-
+<script type="module" src="/assets/js/cart-page.js"></script>
+<script type="module" src="/assets/js/cart.js"></script>
+<script type="module" src="/assets/js/modals.js"></script>
 </body>
 </html>

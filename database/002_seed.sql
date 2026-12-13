@@ -6,8 +6,8 @@ INSERT INTO roles (id, name) VALUES
 (2, 'user');
 
 
-INSERT INTO users (id, role_id, email, password_hash, full_name, phone) VALUES 
-(1, 1, 'admin@heivandre.ru', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Администратор HeiVandre', '+79990000000');
+INSERT INTO users (id, role_id, email, password_hash, full_name, phone, api_token) VALUES 
+(1, 1, 'admin@heivandre.ru', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Администратор HeiVandre', '+79990000000', 'admin_token_123');
 
 INSERT INTO categories (id, name, slug) VALUES 
 (1, 'Рюкзаки и сумки', 'backpacks'),

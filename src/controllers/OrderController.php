@@ -16,33 +16,32 @@ class OrderController
         $this->pdo = getPDO();
     }
 
-    public function create(array $data): void
+     public function create(array $data): void
     {
-        $customerName = trim($data['customer_name'] ?? '');
-        $customerPhone = trim($data['customer_phone'] ?? '');
-        $customerEmail = filter_var($data['customer_email'] ?? '', FILTER_VALIDATE_EMAIL);
-        $deliveryMethod = $data['delivery_method'] ?? '';
-        $deliveryAddress = trim($data['delivery_address'] ?? '');
+        
+        $customerName = isset($data['customer_name']) && is_string($data['customer_name']) ? trim($data['customer_name']) : '';
+        $customerPhone = isset($data['customer_phone']) && is_string($data['customer_phone']) ? trim($data['customer_phone']) : '';
+        $customerEmailRaw = isset($data['customer_email']) && is_string($data['customer_email']) ? $data['customer_email'] : '';
+        $customerEmail = filter_var($customerEmailRaw, FILTER_VALIDATE_EMAIL);
+        
+        $deliveryMethod = isset($data['delivery_method']) && is_string($data['delivery_method']) ? $data['delivery_method'] : '';
+        $deliveryAddress = isset($data['delivery_address']) && is_string($data['delivery_address']) ? trim($data['delivery_address']) : '';
         $items = $data['items'] ?? [];
 
         $errors = [];
         if (empty($customerName)) $errors['customer_name'] = 'Имя обязательно';
-        
-       
         if (empty($customerPhone) || !preg_match('/^[0-9\+\-\s\(\)]{10,20}$/', $customerPhone)) {
             $errors['customer_phone'] = 'Некорректный телефон';
         }
-        if (!$customerEmail) {
-            $errors['customer_email'] = 'Некорректный email';
-        }
-        if (!in_array($deliveryMethod, ['pickup', 'delivery'])) {
+        if (!$customerEmail) $errors['customer_email'] = 'Некорректный email';
+        if (!in_array($deliveryMethod, ['pickup', 'delivery'], true)) {
             $errors['delivery_method'] = 'Способ получения должен быть pickup или delivery';
         }
         if ($deliveryMethod === 'delivery' && empty($deliveryAddress)) {
             $errors['delivery_address'] = 'Адрес обязателен для доставки';
         }
         if (empty($items) || !is_array($items)) {
-            $errors['items'] = 'Корзина пуста';
+            $errors['items'] = 'Корзина пуста или имеет неверный формат';
         }
 
         if ($errors) Response::error('Ошибка валидации', 422, $errors);
@@ -54,17 +53,14 @@ class OrderController
             $orderItemsToInsert = [];
 
             foreach ($items as $item) {
-                $variantId = (int)($item['variant_id'] ?? 0);
-                if (!filter_var($item['quantity'] ?? null, FILTER_VALIDATE_INT) || $item['quantity'] <= 0) {
-                    throw new Exception("Количество должно быть целым положительным числом");
-                }
-                $quantity = (int)$item['quantity'];
+                if (!is_array($item)) throw new Exception("Элемент корзины должен быть объектом");
                 
+                $variantId = filter_var($item['variant_id'] ?? null, FILTER_VALIDATE_INT);
+                $quantity = filter_var($item['quantity'] ?? null, FILTER_VALIDATE_INT);
 
-                if ($variantId <= 0 || $quantity <= 0) {
+                if (!$variantId || $variantId <= 0 || !$quantity || $quantity <= 0) {
                     throw new Exception("Некорректный товар или количество в корзине");
                 }
-
                 
                 $stmt = $this->pdo->prepare("
                     SELECT pv.price, s.quantity, s.reserved 
@@ -76,14 +72,9 @@ class OrderController
                 $stmt->execute([$variantId]);
                 $variant = $stmt->fetch();
 
-                if (!$variant) {
-                    throw new Exception("Товар с ID {$variantId} не найден");
-                }
+                if (!$variant) throw new Exception("Товар с ID {$variantId} не найден");
 
-               
                 $availableStock = $variant['quantity'] - $variant['reserved'];
-
-              
                 if ($quantity > $availableStock) {
                     throw new Exception("Недостаточно товара на складе (ID: {$variantId}). Доступно: {$availableStock} шт.");
                 }
@@ -91,11 +82,9 @@ class OrderController
                 $price = (float)$variant['price'];
                 $totalAmount += $price * $quantity;
 
-               
                 $stmtUpdate = $this->pdo->prepare("UPDATE stocks SET reserved = reserved + ? WHERE variant_id = ?");
                 $stmtUpdate->execute([$quantity, $variantId]);
 
-                
                 $orderItemsToInsert[] = [
                     'variant_id' => $variantId,
                     'quantity' => $quantity,
@@ -103,25 +92,18 @@ class OrderController
                 ];
             }
 
-           
             $userId = $this->getUserIdFromToken();
 
             $stmtOrder = $this->pdo->prepare("
-                INSERT INTO orders (user_id, status, delivery_method, delivery_address, customer_name, customer_phone,customer_email, total_amount)
-                VALUES (?, 'new', ?, ?, ?, ?, ?,?)
+                INSERT INTO orders (user_id, status, delivery_method, delivery_address, customer_name, customer_phone, customer_email, total_amount)
+                VALUES (?, 'new', ?, ?, ?, ?, ?, ?)
             ");
             $stmtOrder->execute([
-                $userId, 
-                $deliveryMethod, 
-                $deliveryAddress ?: null, 
-                $customerName, 
-                $customerPhone, 
-                $customerEmail,
-                $totalAmount
+                $userId, $deliveryMethod, $deliveryAddress ?: null, 
+                $customerName, $customerPhone, $customerEmail, $totalAmount
             ]);
             $orderId = $this->pdo->lastInsertId();
 
-           
             $stmtItem = $this->pdo->prepare("
                 INSERT INTO order_items (order_id, variant_id, quantity, price_at_order) 
                 VALUES (?, ?, ?, ?)
@@ -130,14 +112,12 @@ class OrderController
                 $stmtItem->execute([$orderId, $oi['variant_id'], $oi['quantity'], $oi['price_at_order']]);
             }
 
-            
             $stmtHistory = $this->pdo->prepare("
                 INSERT INTO order_status_history (order_id, status, comment) 
                 VALUES (?, 'new', 'Заказ создан клиентом')
             ");
             $stmtHistory->execute([$orderId]);
 
-         
             $this->pdo->commit();
 
             Response::success([
@@ -146,15 +126,12 @@ class OrderController
             ], 'Заказ успешно создан', 201);
 
         } catch (Exception $e) {
-            
             $this->pdo->rollBack();
-            
-           
             $status = strpos($e->getMessage(), 'Недостаточно') !== false ? 409 : 400;
-            
             Response::error($e->getMessage(), $status);
         }
     }
+
 
     
     private function getUserIdFromToken(): ?int

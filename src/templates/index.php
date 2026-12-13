@@ -18,123 +18,18 @@
 
 
 
-  <div class = "featured">
+ <div class="featured">
     <h3>Популярное ⭐ <a href="catalog.php">>> весь каталог</a></h3>
-     <section class="products-grid">
-      <article class="card-box">
-        <div class="card-img-placeholder">Фото</div>
-        <h3>Название товара</h3>
-        <p>Краткое описание</p>
-        <div class="price-tag">0 ₽</div>
-        <div class="stock-badge">Наличие</div>
-        <div class="toolbar">
-          <a href="product.php" class="btn-secondary">Подробнее</a>
-          <a href="cart.php" class="btn-primary">В корзину</a>
-        </div>
-      </article>
-       <article class="card-box">
-        <div class="card-img-placeholder">Фото</div>
-        <h3>Название товара</h3>
-        <p>Краткое описание</p>
-        <div class="price-tag">0 ₽</div>
-        <div class="stock-badge">Наличие</div>
-        <div class="toolbar">
-          <a href="product.php" class="btn-secondary">Подробнее</a>
-          <a href="cart.php" class="btn-primary">В корзину</a>
-        </div>
-      </article>
-       <article class="card-box">
-        <div class="card-img-placeholder">Фото</div>
-        <h3>Название товара</h3>
-        <p>Краткое описание</p>
-        <div class="price-tag">0 ₽</div>
-        <div class="stock-badge">Наличие</div>
-        <div class="toolbar">
-          <a href="product.php" class="btn-secondary">Подробнее</a>
-          <a href="cart.php" class="btn-primary">В корзину</a>
-        </div>
-      </article>
-      
-       <article class="card-box">
-        <div class="card-img-placeholder">Фото</div>
-        <h3>Название товара</h3>
-        <p>Краткое описание</p>
-        <div class="price-tag">0 ₽</div>
-        <div class="stock-badge">Наличие</div>
-        <div class="toolbar">
-          <a href="product.php" class="btn-secondary">Подробнее</a>
-          <a href="cart.php" class="btn-primary">В корзину</a>
-        </div>
-      </article>
-       <article class="card-box">
-        <div class="card-img-placeholder">Фото</div>
-        <h3>Название товара</h3>
-        <p>Краткое описание</p>
-        <div class="price-tag">0 ₽</div>
-        <div class="stock-badge">Наличие</div>
-        <div class="toolbar">
-         <a href="product.php" class="btn-secondary">Подробнее</a>
-          <a href="cart.php" class="btn-primary">В корзину</a>
-        </div>
-      </article>
-       <article class="card-box">
-        <div class="card-img-placeholder">Фото</div>
-        <h3>Название товара</h3>
-        <p>Краткое описание</p>
-        <div class="price-tag">0 ₽</div>
-        <div class="stock-badge">Наличие</div>
-        <div class="toolbar">
-          <a href="product.php" class="btn-secondary">Подробнее</a>
-          <a href="cart.php" class="btn-primary">В корзину</a>
-        </div>
-      </article>
+    
+    <section class="products-grid" id="featured-grid">
+      <p style="text-align:center; width:100%">Загрузка популярных товаров...</p>
     </section>
-     
   </div>
  <br>
 
 
-
-
-<!--dialogs-->
-
-
-  <dialog id="register">
-    <button id ="closeRegister">Назад</button>
-
-  </dialog>
-
-  <dialog id="login">
-    <button id ="closeLogin">Назад</button>
-
-  </dialog>
-
-  <dialog id="about">
-    <button id ="closeAbout">Назад</button>
-
-  </dialog>
-
-  <dialog id="contacts">
-    <button id ="closeContacts">Назад</button>
-
-  </dialog>
-
-  <dialog id="details">
-    <button id ="closeDetails">Назад</button>
-
-  </dialog>
-
-  <dialog id="payment-conditions">
-    <button id ="closePayment_conditions">Назад</button>
-
-  </dialog>
-
-  <dialog id="policy">
-    <button id ="closePolicy">Назад</button>
-
-  </dialog>
-
-
+ <script type="module" src="/assets/js/modals.js"></script>
+<script type="module" src="/assets/js/featured.js"></script>
 
 <footer class = "footer">
 
@@ -154,7 +49,7 @@
     <a href="about.php" >О нас</a> <a href="contacts.php">Контакт</a>
     </div>
 </footer>
-  
+ 
 </body>
 </html>
 

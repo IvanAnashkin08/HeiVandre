@@ -199,6 +199,10 @@ footer,
   gap: 24px;
 }
 
+.page-container h1{
+  align-self: center;
+}
+
 .dialog-container {
   width: 100%;
   max-width: 640px;
@@ -215,6 +219,35 @@ footer,
   gap: 12px;
   align-items: center;
   justify-content: space-between;
+}
+
+.card-box .toolbar {
+  display: flex;
+  gap: 10px; 
+  margin-top: auto;
+}
+
+.card-box .toolbar a,
+.card-box .toolbar button {
+  flex: 1; 
+  display: flex;
+  justify-content: center; 
+  align-items: center; 
+  box-sizing: border-box;
+  padding: 10px 5px;
+  text-align: center;
+  font-size: 14px; 
+  height: 40px; 
+  border-radius: 4px; 
+}
+.card-box {
+  background-color: white;
+  border: 1px solid #8C583A;
+  padding: 20px;
+}
+
+.card-box .toolbar a {
+  text-decoration: none;
 }
 
 .category-bar {
@@ -315,6 +348,8 @@ footer,
   .card-box {
     padding: 16px; 
   }
+
+  
 
   .card-img-placeholder {
     height: 140px; 
