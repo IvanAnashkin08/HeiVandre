@@ -48,12 +48,21 @@ function renderProducts(products) {
             </div>
             
             <div class="toolbar" style="display: flex; gap: 10px; margin-top: auto;">
-                <a href="product.php?id=${p.id}" class="btn-secondary" style="flex: 1; text-align: center; padding: 10px;">Подробнее</a>
+                <a href="product.php?id=${p.id}" class="btn-secondary details-btn" data-id="${p.id}" style="flex: 1; text-align: center; padding: 10px;">Подробнее</a>
                 <button class="btn-primary add-btn" data-id="${p.id}" style="flex: 1; padding: 10px;" ${p.available_stock === 0 ? 'disabled' : ''}>В корзину</button>
             </div>
         </article>
     `).join('');
 
+    document.querySelectorAll('.select-field').forEach(select => {
+        select.addEventListener('change', (e) => {
+            const productId = e.target.id.replace('variant-', '');
+            const btn = document.querySelector(`.details-btn[data-id="${productId}"]`);
+            if (btn) btn.href = `product.php?id=${productId}&variant_id=${e.target.value}`;
+        });
+    });
+
+  
     document.querySelectorAll('.add-btn').forEach(btn => {
         btn.addEventListener('click', (e) => {
             const id = parseInt(e.target.dataset.id);
@@ -78,6 +87,10 @@ function setupFilters() {
     const searchInput = document.querySelector('input[name="search"]');
     const filterSelect = document.querySelector('select[name="filter"]');
     const sortSelect = document.querySelector('select[name="sort"]');
+    const form = document.querySelector('form.toolbar');
+
+  
+    if (form) form.addEventListener('submit', (e) => e.preventDefault());
 
     const applyFilters = () => {
         let result = [...allProducts];

@@ -80,14 +80,18 @@
 
         const user = JSON.parse(userStr);
 
-        
-        document.getElementById('profile-name').value = user.name || '';
-        document.getElementById('profile-phone').value = user.phone || '';
-        document.getElementById('profile-email').value = user.email || '';
+        const nameEl = document.getElementById('profile-name');
+        const phoneEl = document.getElementById('profile-phone');
+        const emailEl = document.getElementById('profile-email');
 
-       
+        if (nameEl) nameEl.value = user.name || '';
+        if (phoneEl) phoneEl.value = user.phone || '';
+        if (emailEl) emailEl.value = user.email || '';
+
+   
         function renderOrders() {
             const ordersTbody = document.getElementById('orders-tbody');
+            if (!ordersTbody) return;
             const orders = JSON.parse(localStorage.getItem('heivandre_orders')) || [];
 
             if (orders.length === 0) {
@@ -96,17 +100,11 @@
             }
 
             ordersTbody.innerHTML = '';
-            
             [...orders].reverse().forEach(order => {
                 const tr = document.createElement('tr');
-                
-                
-                let statusColor = 'green';
-                if (order.status === 'Отменен') statusColor = 'red';
-                
-                
-                const cancelBtn = order.status === 'Новый' 
-                    ? `<button class="btn-secondary cancel-btn" data-id="${order.id}" style="padding: 4px 8px; font-size: 12px;">Отменить</button>` 
+                const statusColor = order.status === 'Отменен' ? 'red' : 'green';
+                const cancelBtn = order.status === 'Новый'
+                    ? `<button class="btn-secondary cancel-btn" data-id="${order.id}" style="padding: 4px 8px; font-size: 12px;">Отменить</button>`
                     : `—`;
 
                 tr.innerHTML = `
@@ -120,41 +118,64 @@
                 ordersTbody.appendChild(tr);
             });
 
-           
             document.querySelectorAll('.cancel-btn').forEach(btn => {
                 btn.addEventListener('click', (e) => {
                     const orderId = parseInt(e.target.dataset.id);
-                    if (confirm(`Вы уверены, что хотите отменить заказ №${orderId}?`)) {
-                        let allOrders = JSON.parse(localStorage.getItem('heivandre_orders'));
-                        const orderIndex = allOrders.findIndex(o => o.id === orderId);
-                        
-                        if (orderIndex !== -1) {
-                            allOrders[orderIndex].status = 'Отменен';
-                            localStorage.setItem('heivandre_orders', JSON.stringify(allOrders));
-                            renderOrders(); 
-                        }
+                    if (!confirm(`Вы уверены, что хотите отменить заказ №${orderId}?`)) return;
+
+                    const allOrders = JSON.parse(localStorage.getItem('heivandre_orders')) || [];
+                    const idx = allOrders.findIndex(o => o.id === orderId);
+                    if (idx !== -1) {
+                        allOrders[idx].status = 'Отменен';
+                        localStorage.setItem('heivandre_orders', JSON.stringify(allOrders));
+                        renderOrders();
                     }
                 });
             });
         }
 
-        renderOrders(); 
+        renderOrders();
 
+      
+        const logoutBtn = document.getElementById('logout-btn');
+        if (logoutBtn) {
+            logoutBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                localStorage.removeItem('heivandre_user');
+                window.location.href = 'index.php';
+            });
+        }
 
-        document.getElementById('logout-btn').addEventListener('click', (e) => {
-            e.preventDefault();
-            localStorage.removeItem('heivandre_user');
-            window.location.href = 'index.php';
-        });
+        const profileForm = document.getElementById('profile-form');
+        if (profileForm) {
+            profileForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                if (!e.isTrusted) return; 
 
-        document.getElementById('profile-form').addEventListener('submit', (e) => {
-            e.preventDefault();
-            user.name = document.getElementById('profile-name').value;
-            user.phone = document.getElementById('profile-phone').value;
-            user.email = document.getElementById('profile-email').value;
-            localStorage.setItem('heivandre_user', JSON.stringify(user));
-            alert('Профиль успешно обновлен!');
-        });
+                const nameVal = nameEl.value.trim();
+                const phoneVal = phoneEl.value.trim();
+                const emailVal = emailEl.value.trim();
+
+                if (nameVal.length < 2) {
+                    return alert('Введите корректное ФИО (минимум 2 символа)');
+                }
+                if (phoneVal) {
+                    const digits = phoneVal.replace(/\D/g, '');
+                    if (digits.length < 10 || digits.length > 15) {
+                        return alert('Телефон должен содержать от 10 до 15 цифр');
+                    }
+                }
+                if (!/^\S+@\S+\.\S+$/.test(emailVal)) {
+                    return alert('Введите корректный Email');
+                }
+
+                user.name = nameVal;
+                user.phone = phoneVal;
+                user.email = emailVal;
+                localStorage.setItem('heivandre_user', JSON.stringify(user));
+                alert('Профиль успешно обновлен!');
+            });
+        }
     });
   </script>
 </body>

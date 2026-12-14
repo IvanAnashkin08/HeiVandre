@@ -30,9 +30,10 @@ document.addEventListener('DOMContentLoaded', () => {
             if (url.includes('product.php')) {
                 const urlParams = new URL(url, window.location.origin).searchParams;
                 const productId = parseInt(urlParams.get('id'));
+                const preselectedVariantId = parseInt(urlParams.get('variant_id'));
+                
                 const products = await fetchProducts();
                 const product = products.find(p => p.id === productId);
-
                 if (!product) throw new Error('Товар не найден');
 
                 const imgSrc = product.image || `https://placehold.co/600x400/cccccc/333333?text=${encodeURIComponent(product.title)}`;
@@ -47,27 +48,30 @@ document.addEventListener('DOMContentLoaded', () => {
                                 ${product.available_stock > 0 ? `В наличии: ${product.available_stock} шт.` : 'Нет в наличии'}
                             </div>
                             <p>${product.description}</p>
-                            <h3>Характеристики</h3>
-                            <table class="data-table">
-                                <tbody>
-                                    ${product.variants.map(v => `
-                                        <tr><td>${v.title}</td><td>${v.price} ₽ (${v.available} шт.)</td></tr>
-                                    `).join('')}
-                                </tbody>
-                            </table>
-                            <br>
-                            <button class="btn-primary" id="modal-add-btn" style="width: 100%; margin-top: 20px;" ${product.available_stock === 0 ? 'disabled' : ''}>
+                            
+                            <h3>Выберите вариант</h3>
+                            <select id="modal-variant-select" class="select-field" style="width: 100%; margin-bottom: 15px;">
+                                ${product.variants.map(v => `
+                                    <option value="${v.variant_id}" ${v.variant_id === preselectedVariantId ? 'selected' : ''} ${v.available === 0 ? 'disabled' : ''}>
+                                        ${v.title} (${v.price} ₽) ${v.available === 0 ? '- Нет в наличии' : ''}
+                                    </option>
+                                `).join('')}
+                            </select>
+
+                            <button class="btn-primary" id="modal-add-btn" style="width: 100%; margin-top: 10px;" ${product.available_stock === 0 ? 'disabled' : ''}>
                                 ${product.available_stock === 0 ? 'Нет в наличии' : 'Добавить в корзину'}
                             </button>
                         </div>
                     </div>
                 `;
 
-               
                 const addBtn = document.getElementById('modal-add-btn');
+                const selectEl = document.getElementById('modal-variant-select');
+                
                 if (addBtn && product.available_stock > 0) {
                     addBtn.addEventListener('click', () => {
-                        const variant = product.variants.find(v => v.available > 0) || product.variants[0];
+                        const selectedId = parseInt(selectEl.value);
+                        const variant = product.variants.find(v => v.variant_id === selectedId);
                         const result = addToCart(product, variant);
                         if (result.success) {
                             addBtn.textContent = 'Добавлено ✓';
@@ -79,7 +83,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
                 return; 
             }
-
          
             if (url.includes('confirm.php')) {
                 const order = JSON.parse(localStorage.getItem('heivandre_last_order'));
@@ -141,23 +144,41 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     
-    document.body.addEventListener('submit', (e) => {
+   document.body.addEventListener('submit', (e) => {
         const form = e.target;
         if (form.querySelector('input[name="password"]')) {
             e.preventDefault(); 
+
+            const nameInput = form.querySelector('input[name="name"]');
+            const emailInput = form.querySelector('input[name="email"]');
+            const phoneInput = form.querySelector('input[name="phone_number"]');
+            const passwordInput = form.querySelector('input[name="password"]');
+
+           
+            if (nameInput && nameInput.value.trim().length < 2) {
+                return alert('Введите корректное имя (минимум 2 символа)');
+            }
+            if (emailInput && !/^\S+@\S+\.\S+$/.test(emailInput.value.trim())) {
+                return alert('Введите корректный Email');
+            }
+            if (phoneInput) {
+                const digits = phoneInput.value.replace(/\D/g, '');
+                if (digits.length < 10 || digits.length > 15) {
+                    return alert('Введите корректный телефон (от 10 до 15 цифр)');
+                }
+            }
+            if (passwordInput.value.length < 6) {
+                return alert('Пароль должен содержать минимум 6 символов');
+            }
+
             const submitBtn = form.querySelector('button[type="submit"]');
             if (submitBtn) { submitBtn.textContent = 'Отправка...'; submitBtn.disabled = true; }
 
             setTimeout(() => {
-                const nameInput = form.querySelector('input[name="name"]');
-                const emailInput = form.querySelector('input[name="email"]');
-                const phoneInput = form.querySelector('input[name="phone_number"]');
-                const passwordInput = form.querySelector('input[name="password"]');
-
                 const fakeUser = {
-                    name: nameInput ? nameInput.value : (emailInput ? emailInput.value.split('@')[0] : 'Пользователь'),
-                    email: emailInput ? emailInput.value : 'Не указан',
-                    phone: phoneInput ? phoneInput.value : '',
+                    name: nameInput ? nameInput.value.trim() : (emailInput ? emailInput.value.trim().split('@')[0] : 'Пользователь'),
+                    email: emailInput ? emailInput.value.trim() : 'Не указан',
+                    phone: phoneInput ? phoneInput.value.trim() : '',
                     password: passwordInput ? passwordInput.value : ''
                 };
                 localStorage.setItem('heivandre_user', JSON.stringify(fakeUser));

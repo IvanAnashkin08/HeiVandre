@@ -56,8 +56,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const deliveryMethod = form.querySelector('input[name="delivery_method"]:checked').value;
         const address = addressInput.value.trim();
 
-        if (!name) return alert('Введите ФИО');
-        if (!/^[0-9\+\-\s\(\)]{10,20}$/.test(phone)) return alert('Некорректный формат телефона. Пример: +79991234567');
+        if (!name || name.length < 2) return alert('Введите корректное ФИО');
+        const phoneDigits = phone.replace(/\D/g, '');
+        if (phoneDigits.length < 10 || phoneDigits.length > 15) {
+            return alert('Некорректный номер телефона. Должно быть от 10 до 15 цифр.');
+        }
         if (!/^\S+@\S+\.\S+$/.test(email)) return alert('Некорректный Email');
         if (deliveryMethod === 'delivery' && !address) return alert('Введите адрес доставки');
 

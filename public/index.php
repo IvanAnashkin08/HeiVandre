@@ -1,7 +1,9 @@
 <?php
 session_start();
 require_once __DIR__ . '/../src/config/database.php';
-$pdo = getPDO();
+$pdo = null;
+
+
 
 
 $uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
@@ -31,11 +33,13 @@ if (!in_array($page, $routes, true)) {
     exit;
 }
 
-
-//if ($page === 'account' && empty($_SESSION['user'])) {
-    //header('Location: /login');
-    //exit;
-//}
+if ($page === 'catalog' || $page === 'index') {
+    try {
+        $pdo = getPDO();
+    } catch (Throwable $e) {
+        $pdo = null;
+    }
+}
 
 if ($page === 'admin' && (empty($_SESSION['user']) || ($_SESSION['user']['role'] ?? '') !== 'admin')) {
     http_response_code(403);
@@ -44,7 +48,7 @@ if ($page === 'admin' && (empty($_SESSION['user']) || ($_SESSION['user']['role']
 }
 
 
-if ($page === 'catalog' || $page === 'index') {
+if (($page === 'catalog' || $page === 'index') && $pdo)  {
     $categories = $pdo->query("SELECT * FROM categories")->fetchAll();
     
     $products = $pdo->query("

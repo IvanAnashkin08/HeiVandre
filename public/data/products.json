@@ -6,7 +6,7 @@
     "category_name": "Рюкзаки и сумки",
     "min_price": 7900.00,
     "available_stock": 14,
-    "image": "https://via.placeholder.com/300x200?text=Nomad+Backpack",
+    "image": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='200'><rect width='100%' height='100%' fill='%23E8D5C4'/><text x='50%' y='50%' fill='%238C583A' font-family='sans-serif' font-size='16' text-anchor='middle'>Nomad Backpack</text></svg>",
     "variants": [
       {
         "variant_id": 1,
@@ -31,7 +31,7 @@
     "category_name": "Бивак и кемпинг",
     "min_price": 2400.00,
     "available_stock": 1,
-    "image": "https://via.placeholder.com/300x200?text=Arctic+Thermos",
+    "image": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='200'><rect width='100%' height='100%' fill='%23E8D5C4'/><text x='50%' y='50%' fill='%238C583A' font-family='sans-serif' font-size='16' text-anchor='middle'>Arctic Thermos</text></svg>",
     "variants": [
       {
         "variant_id": 3,
@@ -49,7 +49,7 @@
     "category_name": "Бивак и кемпинг",
     "min_price": 15000.00,
     "available_stock": 0,
-    "image": "https://via.placeholder.com/300x200?text=Fjall+Tent",
+    "image": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='200'><rect width='100%' height='100%' fill='%23E8D5C4'/><text x='50%' y='50%' fill='%238C583A' font-family='sans-serif' font-size='16' text-anchor='middle'>Fjall Tent</text></svg>",
     "variants": [
       {
         "variant_id": 4,

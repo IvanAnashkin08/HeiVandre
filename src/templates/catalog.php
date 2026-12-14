@@ -39,7 +39,6 @@
         <option value="price_desc">По убыванию цены</option>
       </select>
 
-      <button class="btn-primary" type="submit">Применить</button>
     </form>
 
     <section class="products-grid">
