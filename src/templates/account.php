@@ -25,17 +25,15 @@
           <table class="data-table">
             <thead>
               <tr>
-                <th>№ заявки</th>
+                <th>№</th>
                 <th>Дата</th>
                 <th>Состав</th>
                 <th>Сумма</th>
                 <th>Статус</th>
-                <th>Действия</th> 
+                <th>Действия</th>
               </tr>
             </thead>
-            <tbody id="orders-tbody">
-             
-            </tbody>
+            <tbody id="orders-tbody"></tbody>
           </table>
         </div>
       </section>
@@ -43,7 +41,7 @@
       <aside class="card-box">
         <h3>Профиль</h3>
         <form id="profile-form">
-          <input class="input-field" type="text" name="name" id="profile-name" placeholder="ФИО"><br><br>
+          <input class="input-field" type="text" name="full_name" id="profile-name" placeholder="ФИО"><br><br>
           <input class="input-field" type="tel" name="phone" id="profile-phone" placeholder="Телефон"><br><br>
           <input class="input-field" type="email" name="email" id="profile-email" placeholder="Email"><br><br>
           <button class="btn-primary" type="submit" style="width: 100%;">Сохранить</button>
@@ -69,114 +67,123 @@
   </footer>
 
   <script type="module" src="/assets/js/modals.js"></script>
+  <script type="module">
+import { getMe, fetchOrders, cancelOrder, updateMe, logout, getToken, setToken } from '/assets/js/api.js';
+import { validateName, validatePhone, validateEmail, escapeHtml } from '/assets/js/validation.js';
+
+const STATUS_LABELS = {
+    new: 'Новый',
+    processing: 'В обработке',
+    shipped: 'Отправлен',
+    completed: 'Выполнен',
+    cancelled: 'Отменён'
+};
+
+document.addEventListener('DOMContentLoaded', async () => {
+    if (!getToken()) {
+        window.location.href = 'index.php';
+        return;
+    }
+
+     let user;
+    try {
+        user = await getMe();
+    } catch (_) {
+        setToken(null);
+        localStorage.removeItem('heivandre_user');
+        window.location.href = 'index.php';
+        return;
+    }
+
   
-  <script>
-    document.addEventListener('DOMContentLoaded', () => {
-        const userStr = localStorage.getItem('heivandre_user');
-        if (!userStr) {
-            window.location.href = 'index.php';
-            return;
-        }
+    if (Number(user.role_id) === 1) {
+        window.location.href = 'admin.php';
+        return;
+    }
 
-        const user = JSON.parse(userStr);
+    document.getElementById('profile-name').value = user.full_name || '';
+    document.getElementById('profile-phone').value = user.phone || '';
+    document.getElementById('profile-email').value = user.email || '';
 
-        const nameEl = document.getElementById('profile-name');
-        const phoneEl = document.getElementById('profile-phone');
-        const emailEl = document.getElementById('profile-email');
+    async function loadOrders() {
+        const tbody = document.getElementById('orders-tbody');
+        try {
+            const orders = await fetchOrders();
 
-        if (nameEl) nameEl.value = user.name || '';
-        if (phoneEl) phoneEl.value = user.phone || '';
-        if (emailEl) emailEl.value = user.email || '';
-
-   
-        function renderOrders() {
-            const ordersTbody = document.getElementById('orders-tbody');
-            if (!ordersTbody) return;
-            const orders = JSON.parse(localStorage.getItem('heivandre_orders')) || [];
-
-            if (orders.length === 0) {
-                ordersTbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:gray; padding: 20px;">У вас пока нет оформленных заказов</td></tr>`;
+            if (!orders || orders.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:gray; padding: 20px;">У вас пока нет заказов</td></tr>`;
                 return;
             }
 
-            ordersTbody.innerHTML = '';
-            [...orders].reverse().forEach(order => {
-                const tr = document.createElement('tr');
-                const statusColor = order.status === 'Отменен' ? 'red' : 'green';
-                const cancelBtn = order.status === 'Новый'
-                    ? `<button class="btn-secondary cancel-btn" data-id="${order.id}" style="padding: 4px 8px; font-size: 12px;">Отменить</button>`
-                    : `—`;
+            tbody.innerHTML = orders.map(order => {
+                const itemsStr = (order.items || []).map(i =>
+                    `${escapeHtml(i.product_title)} (${escapeHtml(i.variant_title)}) x${i.quantity}`
+                ).join(', ');
 
-                tr.innerHTML = `
+                const canCancel = order.status === 'new' || order.status === 'processing';
+                const label = STATUS_LABELS[order.status] || order.status;
+                const color = order.status === 'cancelled' ? 'red' : 'green';
+
+                return `
+                <tr>
                     <td>№${order.id}</td>
-                    <td>${order.date}</td>
-                    <td>${order.composition}</td>
-                    <td>${order.total} ₽</td>
-                    <td><span style="color: ${statusColor}; font-weight: bold;">${order.status}</span></td>
-                    <td>${cancelBtn}</td>
-                `;
-                ordersTbody.appendChild(tr);
-            });
+                    <td>${escapeHtml(order.created_at || '')}</td>
+                    <td>${itemsStr}</td>
+                    <td>${order.total_amount} ₽</td>
+                    <td><span style="color: ${color}; font-weight: bold;">${label}</span></td>
+                    <td>
+                        ${canCancel
+                            ? `<button class="btn-secondary cancel-btn" data-id="${order.id}" style="padding: 4px 8px; font-size: 12px;">Отменить</button>`
+                            : '—'}
+                    </td>
+                </tr>`;
+            }).join('');
 
             document.querySelectorAll('.cancel-btn').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    const orderId = parseInt(e.target.dataset.id);
-                    if (!confirm(`Вы уверены, что хотите отменить заказ №${orderId}?`)) return;
-
-                    const allOrders = JSON.parse(localStorage.getItem('heivandre_orders')) || [];
-                    const idx = allOrders.findIndex(o => o.id === orderId);
-                    if (idx !== -1) {
-                        allOrders[idx].status = 'Отменен';
-                        localStorage.setItem('heivandre_orders', JSON.stringify(allOrders));
-                        renderOrders();
+                btn.addEventListener('click', async (e) => {
+                    const id = parseInt(e.target.dataset.id, 10);
+                    if (!confirm(`Отменить заказ №${id}?`)) return;
+                    try {
+                        await cancelOrder(id);
+                        await loadOrders();
+                    } catch (err) {
+                        alert(err.message);
                     }
                 });
             });
+        } catch (err) {
+            tbody.innerHTML = `<tr><td colspan="6" style="color:red; text-align:center;">Ошибка загрузки заказов: ${escapeHtml(err.message)}</td></tr>`;
         }
+    }
 
-        renderOrders();
+    await loadOrders();
 
-      
-        const logoutBtn = document.getElementById('logout-btn');
-        if (logoutBtn) {
-            logoutBtn.addEventListener('click', (e) => {
-                e.preventDefault();
-                localStorage.removeItem('heivandre_user');
-                window.location.href = 'index.php';
-            });
-        }
+    document.getElementById('logout-btn').addEventListener('click', async (e) => {
+        e.preventDefault();
+        await logout();
+        setToken(null);
+        localStorage.removeItem('heivandre_user');
+        window.location.href = 'index.php';
+    });
 
-        const profileForm = document.getElementById('profile-form');
-        if (profileForm) {
-            profileForm.addEventListener('submit', (e) => {
-                e.preventDefault();
-                if (!e.isTrusted) return; 
+    document.getElementById('profile-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
 
-                const nameVal = nameEl.value.trim();
-                const phoneVal = phoneEl.value.trim();
-                const emailVal = emailEl.value.trim();
+        const fullName = document.getElementById('profile-name').value.trim();
+        const phone = document.getElementById('profile-phone').value.trim();
+        const email = document.getElementById('profile-email').value.trim();
 
-                if (nameVal.length < 2) {
-                    return alert('Введите корректное ФИО (минимум 2 символа)');
-                }
-                if (phoneVal) {
-                    const digits = phoneVal.replace(/\D/g, '');
-                    if (digits.length < 10 || digits.length > 15) {
-                        return alert('Телефон должен содержать от 10 до 15 цифр');
-                    }
-                }
-                if (!/^\S+@\S+\.\S+$/.test(emailVal)) {
-                    return alert('Введите корректный Email');
-                }
+        const error = validateName(fullName) || validatePhone(phone, false) || validateEmail(email);
+        if (error) { alert(error); return; }
 
-                user.name = nameVal;
-                user.phone = phoneVal;
-                user.email = emailVal;
-                localStorage.setItem('heivandre_user', JSON.stringify(user));
-                alert('Профиль успешно обновлен!');
-            });
+        try {
+            await updateMe({ full_name: fullName, phone, email });
+            alert('Профиль обновлён');
+        } catch (err) {
+            alert(err.errors ? Object.values(err.errors).join('\n') : err.message);
         }
     });
+});
   </script>
 </body>
 </html>

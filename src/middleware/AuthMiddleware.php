@@ -15,22 +15,24 @@ class AuthMiddleware
         $this->pdo = getPDO();
     }
 
-   
     public function authenticate(bool $requireAdmin = false): array
     {
-        $headers = getallheaders();
         $token = null;
-
-        if (isset($headers['Authorization']) && preg_match('/Bearer\s(\S+)/', $headers['Authorization'], $matches)) {
-            $token = $matches[1];
+        if (function_exists('getallheaders')) {
+            $headers = getallheaders();
+            if (isset($headers['Authorization']) && preg_match('/Bearer\s(\S+)/', $headers['Authorization'], $m)) {
+                $token = $m[1];
+            }
+        }
+        if (!$token && isset($_SERVER['HTTP_AUTHORIZATION']) && preg_match('/Bearer\s(\S+)/', $_SERVER['HTTP_AUTHORIZATION'], $m)) {
+            $token = $m[1];
         }
 
         if (!$token) {
             Response::error('Требуется авторизация (отсутствует токен)', 401);
         }
 
-   
-        $stmt = $this->pdo->prepare("SELECT id, role_id FROM users WHERE api_token = ?");
+        $stmt = $this->pdo->prepare("SELECT id, role_id, email, full_name, phone FROM users WHERE api_token = ?");
         $stmt->execute([$token]);
         $user = $stmt->fetch();
 
@@ -38,9 +40,8 @@ class AuthMiddleware
             Response::error('Недействительный токен', 401);
         }
 
-        
         if ($requireAdmin && (int)$user['role_id'] !== 1) {
-            Response::error('Доступ запрещен. Требуются права администратора', 403);
+            Response::error('Доступ запрещён. Требуются права администратора', 403);
         }
 
         return $user;
